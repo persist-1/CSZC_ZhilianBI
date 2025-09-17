@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户注册 - 超视职场|"智联招聘"数据分析系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-image: 
+                linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.8) 100%),
+                url('/static/public/register-background.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 2rem 0;
+            animation: backgroundPulse 15s ease-in-out infinite;
+        }
+        
+        @keyframes backgroundPulse {
+            0%, 100% {
+                filter: brightness(1) saturate(1);
+                transform: scale(1);
+            }
+            50% {
+                filter: brightness(1.1) saturate(1.2);
+                transform: scale(1.02);
+            }
+        }
+        .register-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2), 0 8px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: containerBounce 8s ease-in-out infinite;
+        }
+        
+        @keyframes containerBounce {
+            0%, 100% {
+                transform: translateY(0px) scale(1);
+            }
+            25% {
+                transform: translateY(-5px) scale(1.01);
+            }
+            75% {
+                transform: translateY(5px) scale(0.99);
+            }
+        }
+        .register-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        .register-header h2 {
+            margin: 0;
+            font-weight: 300;
+        }
+        .register-header p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.9;
+        }
+        .register-body {
+            padding: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-control {
+            border: none;
+            border-bottom: 2px solid #e9ecef;
+            border-radius: 0;
+            padding: 0.75rem 0;
+            background: transparent;
+            transition: border-color 0.3s;
+        }
+        .form-control:focus {
+            box-shadow: none;
+            border-color: #667eea;
+            background: transparent;
+        }
+        .input-group-text {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #e9ecef;
+            border-radius: 0;
+            color: #6c757d;
+        }
+        .btn-register {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 2rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.3s;
+        }
+        .btn-register:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        }
+        .btn-verify {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        .btn-verify:hover {
+            background: linear-gradient(135deg, #218838 0%, #1ea085 100%);
+        }
+        .btn-verify:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        .divider {
+            text-align: center;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e9ecef;
+        }
+        .divider span {
+            background: white;
+            padding: 0 1rem;
+            color: #6c757d;
+        }
+        .login-link {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        .verification-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: end;
+        }
+        .verification-group .form-control {
+            flex: 1;
+        }
+        .password-strength {
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+        .strength-weak { color: #dc3545; }
+        .strength-medium { color: #ffc107; }
+        .strength-strong { color: #28a745; }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-header">
+            <h2><i class="fas fa-user-plus me-2"></i>超视职场|"智联招聘"数据分析系统</h2>
+            <p>创建您的账户，开始数据分析之旅</p>
+        </div>
+        <div class="register-body">
+            <div id="alert-container"></div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        <input type="text" class="form-control" id="username" name="username" placeholder="用户名" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="邮箱地址" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="verification-group">
+                        <div class="input-group flex-grow-1">
+                            <span class="input-group-text"><i class="fas fa-shield-alt"></i></span>
+                            <input type="text" class="form-control" id="verification_code" name="verification_code" placeholder="验证码" required>
+                        </div>
+                        <button type="button" class="btn btn-success btn-verify" id="sendCodeBtn">
+                            发送验证码
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="密码" required>
+                    </div>
+                    <div class="password-strength" id="passwordStrength"></div>
+                </div>
+                <div class="form-group">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="确认密码" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary btn-register w-100">
+                        <i class="fas fa-user-plus me-2"></i>注册
+                    </button>
+                </div>
+            </form>
+            <div class="divider">
+                <span>或</span>
+            </div>
+            <div class="login-link">
+                <p>已有账户？ <a href="/login">立即登录</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let countdown = 0;
+        let countdownTimer;
+        
+        // 发送验证码
+        document.getElementById('sendCodeBtn').addEventListener('click', async function() {
+            const email = document.getElementById('email').value;
+            if (!email) {
+                showAlert('请先输入邮箱地址', 'warning');
+                return;
+            }
+            
+            if (!isValidEmail(email)) {
+                showAlert('请输入有效的邮箱地址', 'warning');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/send-verification-code', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email: email })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('验证码已发送到您的邮箱', 'success');
+                    startCountdown();
+                } else {
+                    showAlert(result.message, 'danger');
+                }
+            } catch (error) {
+                showAlert('发送验证码失败，请稍后重试', 'danger');
+                console.error('Send code error:', error);
+            }
+        });
+        
+        // 注册表单提交
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {
+                username: formData.get('username'),
+                email: formData.get('email'),
+                password: formData.get('password'),
+                confirm_password: formData.get('confirm_password'),
+                verification_code: formData.get('verification_code')
+            };
+            
+            // 验证密码
+            if (data.password !== data.confirm_password) {
+                showAlert('两次输入的密码不一致', 'warning');
+                return;
+            }
+            
+            if (!isStrongPassword(data.password)) {
+                showAlert('密码强度不够，请包含大小写字母、数字和特殊字符，长度至少8位', 'warning');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('注册成功！正在跳转到登录页面...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 2000);
+                } else {
+                    showAlert(result.message, 'danger');
+                }
+            } catch (error) {
+                showAlert('注册失败，请稍后重试', 'danger');
+                console.error('Register error:', error);
+            }
+        });
+        
+        // 密码强度检测
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const strengthDiv = document.getElementById('passwordStrength');
+            
+            if (!password) {
+                strengthDiv.innerHTML = '';
+                return;
+            }
+            
+            const strength = getPasswordStrength(password);
+            strengthDiv.innerHTML = `密码强度: <span class="strength-${strength.level}">${strength.text}</span>`;
+        });
+        
+        function startCountdown() {
+            countdown = 60;
+            const btn = document.getElementById('sendCodeBtn');
+            btn.disabled = true;
+            
+            countdownTimer = setInterval(() => {
+                btn.textContent = `${countdown}秒后重发`;
+                countdown--;
+                
+                if (countdown < 0) {
+                    clearInterval(countdownTimer);
+                    btn.disabled = false;
+                    btn.textContent = '发送验证码';
+                }
+            }, 1000);
+        }
+        
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+        
+        function isStrongPassword(password) {
+            // 至少8位，包含大小写字母、数字和特殊字符
+            const strongRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+            return strongRegex.test(password);
+        }
+        
+        function getPasswordStrength(password) {
+            let score = 0;
+            
+            // 长度
+            if (password.length >= 8) score++;
+            if (password.length >= 12) score++;
+            
+            // 包含小写字母
+            if (/[a-z]/.test(password)) score++;
+            
+            // 包含大写字母
+            if (/[A-Z]/.test(password)) score++;
+            
+            // 包含数字
+            if (/\d/.test(password)) score++;
+            
+            // 包含特殊字符
+            if (/[@$!%*?&]/.test(password)) score++;
+            
+            if (score < 3) {
+                return { level: 'weak', text: '弱' };
+            } else if (score < 5) {
+                return { level: 'medium', text: '中等' };
+            } else {
+                return { level: 'strong', text: '强' };
+            }
+        }
+        
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alert-container');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alert);
+            
+            // 自动隐藏成功消息
+            if (type === 'success') {
+                setTimeout(() => {
+                    alert.remove();
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>

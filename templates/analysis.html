@@ -1,0 +1,462 @@
+{% extends "base.html" %}
+
+{% block title %}数据分析 - 超视职场|"智联招聘"数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-bar-chart"></i> 数据分析</h2>
+            
+            <!-- 爬取记录选择 -->
+            <div class="dropdown">
+                <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-filter"></i> 
+                    {% if current_crawl_id %}
+                        爬取记录 {{ current_crawl_id }}
+                    {% else %}
+                        选择爬取记录
+                    {% endif %}
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{{ url_for('analysis') }}">全部数据</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    {% for record in crawl_records %}
+                    <li>
+                        <a class="dropdown-item {% if current_crawl_id == record[0] %}active{% endif %}" 
+                           href="{{ url_for('analysis', crawl_id=record[0]) }}">
+                            记录 {{ record[0] }} ({{ record[1] }} 条)
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="charts-container">
+    <!-- 薪资分布 -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-currency-dollar"></i> 薪资分布</h5>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+                        <canvas id="salaryChart" style="max-height: 300px; width: 100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-geo-alt"></i> 城市分布</h5>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+                        <canvas id="cityChart" style="max-height: 300px; width: 100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 经验要求和学历要求 -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-briefcase"></i> 经验要求分布</h5>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+                        <canvas id="experienceChart" style="max-height: 300px; width: 100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-mortarboard"></i> 学历要求分布</h5>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+                        <canvas id="educationChart" style="max-height: 300px; width: 100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 热门公司和职位关键词 -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-building"></i> 发布职位数量最多的公司TOP10</h5>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+                        <canvas id="topCompaniesChart" style="max-height: 300px; width: 100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-star"></i> 热门职位关键词TOP20</h5>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="flex-grow-1" style="max-height: 350px; overflow-y: auto;">
+                        <table class="table table-sm table-hover" id="keywordsTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 15%;">排名</th>
+                                    <th style="width: 50%;">关键词</th>
+                                    <th style="width: 35%;">出现次数</th>
+                                </tr>
+                            </thead>
+                            <tbody id="keywordsTableBody">
+                                <!-- 动态填充 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 公司信息分布 -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-diagram-3"></i> 公司类型比例</h5>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+                        <canvas id="companyTypeChart" style="max-height: 300px; width: 100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-building"></i> 公司规模比例</h5>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+                        <canvas id="companySizeChart" style="max-height: 300px; width: 100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-gear"></i> 主营业务比例</h5>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+                        <canvas id="companyMainChart" style="max-height: 300px; width: 100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 数据统计表 -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-table"></i> 数据统计</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-primary">{{ stats.total_jobs }}</h4>
+                                <p class="text-muted">总职位数</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-success">{{ stats.unique_companies }}</h4>
+                                <p class="text-muted">公司数量</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-warning">{{ stats.unique_locations }}</h4>
+                                <p class="text-muted">城市数量</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h4 class="text-info">{{ stats.avg_salary }}</h4>
+                                <p class="text-muted">平均薪资</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 无数据状态 -->
+<div id="no-data" class="row" style="display: none;">
+    <div class="col-12">
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-1 text-muted"></i>
+            <h3 class="text-muted mt-3">暂无数据</h3>
+            <p class="text-muted">还没有爬取任何招聘数据进行分析</p>
+            <a href="{{ url_for('scraper_page') }}" class="btn btn-primary">
+                <i class="bi bi-download"></i> 开始数据采集
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 图表数据
+const chartData = {{ chart_data | safe }};
+
+// 检查是否有数据
+if (!chartData || Object.keys(chartData).length === 0) {
+    document.getElementById('charts-container').style.display = 'none';
+    document.getElementById('no-data').style.display = 'block';
+} else {
+    // 薪资分布图
+    if (chartData.salary_distribution) {
+        const salaryCtx = document.getElementById('salaryChart').getContext('2d');
+        new Chart(salaryCtx, {
+            type: 'bar',
+            data: {
+                labels: chartData.salary_distribution.labels,
+                datasets: [{
+                    label: '职位数量',
+                    data: chartData.salary_distribution.data,
+                    backgroundColor: 'rgba(54, 162, 235, 0.8)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+    
+    // 城市分布图
+    if (chartData.city_distribution) {
+        const cityCtx = document.getElementById('cityChart').getContext('2d');
+        new Chart(cityCtx, {
+            type: 'pie',
+            data: {
+                labels: chartData.city_distribution.labels,
+                datasets: [{
+                    data: chartData.city_distribution.data,
+                    backgroundColor: [
+                        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+                        '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+    
+    // 经验要求分布图
+    if (chartData.experience_distribution) {
+        const expCtx = document.getElementById('experienceChart').getContext('2d');
+        new Chart(expCtx, {
+            type: 'doughnut',
+            data: {
+                labels: chartData.experience_distribution.labels,
+                datasets: [{
+                    data: chartData.experience_distribution.data,
+                    backgroundColor: [
+                        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+                        '#9966FF', '#FF9F40'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+    
+    // 学历要求分布图
+    if (chartData.education_distribution) {
+        const eduCtx = document.getElementById('educationChart').getContext('2d');
+        new Chart(eduCtx, {
+            type: 'doughnut',
+            data: {
+                labels: chartData.education_distribution.labels,
+                datasets: [{
+                    data: chartData.education_distribution.data,
+                    backgroundColor: [
+                        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+                        '#9966FF', '#FF9F40'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+    
+    // 热门公司TOP10图表
+    if (chartData.popular_companies) {
+        const companiesCtx = document.getElementById('topCompaniesChart').getContext('2d');
+        new Chart(companiesCtx, {
+            type: 'bar',
+            data: {
+                labels: chartData.popular_companies.labels,
+                datasets: [{
+                    label: '职位数量',
+                    data: chartData.popular_companies.data,
+                    backgroundColor: 'rgba(255, 99, 132, 0.8)',
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+    
+    // 公司类型分布图
+    if (chartData.company_type_distribution) {
+        const companyTypeCtx = document.getElementById('companyTypeChart').getContext('2d');
+        new Chart(companyTypeCtx, {
+            type: 'pie',
+            data: {
+                labels: chartData.company_type_distribution.labels,
+                datasets: [{
+                    data: chartData.company_type_distribution.data,
+                    backgroundColor: [
+                        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+                        '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF',
+                        '#E7E9ED', '#71B37C'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+    
+    // 公司规模分布图
+    if (chartData.company_size_distribution) {
+        const companySizeCtx = document.getElementById('companySizeChart').getContext('2d');
+        new Chart(companySizeCtx, {
+            type: 'pie',
+            data: {
+                labels: chartData.company_size_distribution.labels,
+                datasets: [{
+                    data: chartData.company_size_distribution.data,
+                    backgroundColor: [
+                        '#36A2EB', '#FF6384', '#FFCE56', '#4BC0C0',
+                        '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF',
+                        '#E7E9ED', '#71B37C'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+    
+    // 主营业务分布图
+    if (chartData.company_main_distribution) {
+        const companyMainCtx = document.getElementById('companyMainChart').getContext('2d');
+        new Chart(companyMainCtx, {
+            type: 'pie',
+            data: {
+                labels: chartData.company_main_distribution.labels,
+                datasets: [{
+                    data: chartData.company_main_distribution.data,
+                    backgroundColor: [
+                        '#FFCE56', '#FF6384', '#36A2EB', '#4BC0C0',
+                        '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF',
+                        '#E7E9ED', '#71B37C'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+    
+    // 热门职位关键词表格
+    if (chartData.top_jobs && chartData.top_jobs.labels.length > 0) {
+        const tableBody = document.getElementById('keywordsTableBody');
+        tableBody.innerHTML = '';
+        
+        // 取前20个关键词
+        const maxItems = Math.min(20, chartData.top_jobs.labels.length);
+        
+        for (let i = 0; i < maxItems; i++) {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td class="text-center"><span class="badge bg-primary">${i + 1}</span></td>
+                <td><strong>${chartData.top_jobs.labels[i]}</strong></td>
+                <td class="text-center"><span class="badge bg-success">${chartData.top_jobs.data[i]}</span></td>
+            `;
+            tableBody.appendChild(row);
+        }
+    } else {
+        // 如果没有数据，显示提示信息
+        const tableBody = document.getElementById('keywordsTableBody');
+        tableBody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">暂无关键词数据</td></tr>';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+
+{% block title %}我的信息|"智联招聘"数据分析系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-card {
+        border: none;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        border-radius: 0.5rem;
+    }
+    .profile-header {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        border-radius: 0.5rem 0.5rem 0 0;
+        padding: 2rem;
+        text-align: center;
+    }
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 2rem;
+    }
+    .crawl-record-item {
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        padding: 1rem;
+        margin-bottom: 0.5rem;
+        background: #f8f9fa;
+    }
+    .danger-zone {
+        border: 2px solid #dc3545;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        background: #fff5f5;
+    }
+    .countdown {
+        font-weight: bold;
+        color: #dc3545;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- 用户信息卡片 -->
+            <div class="card profile-card mb-4">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <h3 class="mb-1">{{ user.username }}</h3>
+                    <p class="mb-0 opacity-75">{{ user.email }}</p>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">用户名</h6>
+                            <p class="mb-3">{{ user.username }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">邮箱地址</h6>
+                            <p class="mb-3">{{ user.email }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 爬取记录管理 -->
+            <div class="card profile-card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul"></i> 爬取记录管理
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if crawl_records %}
+                        <div id="crawl-records">
+                            {% for record in crawl_records %}
+                            <div class="crawl-record-item" data-crawl-id="{{ record.crawl_id }}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">
+                                            <i class="bi bi-database"></i> 爬取记录 #{{ record.crawl_id }}
+                                        </h6>
+                                        <small class="text-muted d-block">
+                                            <i class="bi bi-briefcase"></i> 共 {{ record.job_count }} 条职位数据
+                                        </small>
+                                        <small class="text-muted d-block">
+                                            <i class="bi bi-geo-alt"></i> 城市: {{ record.city or '-' }} | 
+                                            <i class="bi bi-search"></i> 关键词: {{ record.keyword or '-' }}
+                                        </small>
+                                        <div class="mt-2">
+                                            <small class="text-muted">备注: </small>
+                                            <span class="remark-display" id="remark-display-{{ record.crawl_id }}">{{ record.remark or '-' }}</span>
+                                            <input type="text" class="form-control form-control-sm remark-input d-none d-inline-block" 
+                                                   style="width: 200px;" id="remark-input-{{ record.crawl_id }}" value="{{ record.remark or '' }}" 
+                                                   onblur="saveRemark({{ record.crawl_id }})" onkeypress="handleRemarkKeypress(event, {{ record.crawl_id }})">
+                                            <button class="btn btn-sm btn-outline-secondary ms-1" onclick="editRemark({{ record.crawl_id }})">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-primary me-2" 
+                                                onclick="viewRecord({{ record.crawl_id }})">
+                                            <i class="bi bi-eye"></i> 查看
+                                        </button>
+                                        <a href="/api/download-csv/{{ record.crawl_id }}" class="btn btn-sm btn-outline-info me-2" download>
+                                            <i class="bi bi-download"></i> 下载CSV
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-danger" 
+                                                onclick="deleteRecord({{ record.crawl_id }})">
+                                            <i class="bi bi-trash"></i> 删除
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">暂无爬取记录</p>
+                            <a href="{{ url_for('scraper_page') }}" class="btn btn-primary">
+                                <i class="bi bi-download"></i> 开始数据采集
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 危险操作区域 -->
+            <div class="card profile-card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> 危险操作
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="danger-zone">
+                        <h6 class="text-danger">
+                            <i class="bi bi-person-x"></i> 注销用户账户
+                        </h6>
+                        <p class="text-muted mb-3">
+                            注销账户将永久删除您的用户信息和所有爬取数据，此操作不可恢复。
+                        </p>
+                        <button id="deleteAccountBtn" class="btn btn-danger" onclick="startDeleteAccount()">
+                            <i class="bi bi-person-x"></i> 注销账户
+                        </button>
+                        <div id="deleteConfirmation" class="mt-3" style="display: none;">
+                            <div class="alert alert-warning">
+                                <strong>最后确认：</strong>您确定要注销账户吗？此操作将在 
+                                <span id="countdown" class="countdown">10</span> 秒后可执行。
+                            </div>
+                            <button id="confirmDeleteBtn" class="btn btn-danger" disabled onclick="confirmDeleteAccount()">
+                                <i class="bi bi-person-x"></i> 确认注销账户
+                            </button>
+                            <button class="btn btn-secondary ms-2" onclick="cancelDeleteAccount()">
+                                <i class="bi bi-x"></i> 取消
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div>
+                        <h6 class="text-warning">
+                            <i class="bi bi-box-arrow-right"></i> 退出登录
+                        </h6>
+                        <p class="text-muted mb-3">
+                            退出当前登录状态，返回登录页面。
+                        </p>
+                        <button class="btn btn-warning" onclick="logout()">
+                            <i class="bi bi-box-arrow-right"></i> 退出登录
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let deleteCountdown = null;
+
+// 查看爬取记录
+function viewRecord(crawlId) {
+    window.location.href = `/data?crawl_id=${crawlId}`;
+}
+
+// 删除爬取记录
+function deleteRecord(crawlId) {
+    if (confirm('确定要删除这条爬取记录吗？此操作不可恢复。')) {
+        fetch('/api/delete-crawl-record', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ crawl_id: crawlId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // 移除对应的记录元素
+                const recordElement = document.querySelector(`[data-crawl-id="${crawlId}"]`);
+                if (recordElement) {
+                    recordElement.remove();
+                }
+                
+                // 检查是否还有记录
+                const remainingRecords = document.querySelectorAll('.crawl-record-item');
+                if (remainingRecords.length === 0) {
+                    document.getElementById('crawl-records').innerHTML = `
+                        <div class="text-center py-4">
+                            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">暂无爬取记录</p>
+                            <a href="/scraper" class="btn btn-primary">
+                                <i class="bi bi-download"></i> 开始数据采集
+                            </a>
+                        </div>
+                    `;
+                }
+                
+                alert('删除成功');
+            } else {
+                alert('删除失败：' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('删除失败:', error);
+            alert('删除失败，请重试');
+        });
+    }
+}
+
+// 开始注销账户流程
+function startDeleteAccount() {
+    document.getElementById('deleteAccountBtn').style.display = 'none';
+    document.getElementById('deleteConfirmation').style.display = 'block';
+    
+    let countdown = 10;
+    const countdownElement = document.getElementById('countdown');
+    const confirmBtn = document.getElementById('confirmDeleteBtn');
+    
+    deleteCountdown = setInterval(() => {
+        countdown--;
+        countdownElement.textContent = countdown;
+        
+        if (countdown <= 0) {
+            clearInterval(deleteCountdown);
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = '<i class="bi bi-person-x"></i> 确认注销账户';
+            countdownElement.parentElement.innerHTML = '<strong>现在可以执行注销操作</strong>';
+        }
+    }, 1000);
+}
+
+// 取消注销账户
+function cancelDeleteAccount() {
+    if (deleteCountdown) {
+        clearInterval(deleteCountdown);
+    }
+    
+    document.getElementById('deleteAccountBtn').style.display = 'inline-block';
+    document.getElementById('deleteConfirmation').style.display = 'none';
+    document.getElementById('confirmDeleteBtn').disabled = true;
+    document.getElementById('countdown').textContent = '10';
+}
+
+// 编辑备注
+function editRemark(crawlId) {
+    const display = document.getElementById(`remark-display-${crawlId}`);
+    const input = document.getElementById(`remark-input-${crawlId}`);
+    
+    display.classList.add('d-none');
+    input.classList.remove('d-none');
+    input.focus();
+    input.select();
+}
+
+// 保存备注
+function saveRemark(crawlId) {
+    const display = document.getElementById(`remark-display-${crawlId}`);
+    const input = document.getElementById(`remark-input-${crawlId}`);
+    const newRemark = input.value.trim();
+    
+    fetch('/api/update-remark', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            crawl_id: crawlId,
+            remark: newRemark
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            display.textContent = newRemark || '-';
+            display.classList.remove('d-none');
+            input.classList.add('d-none');
+        } else {
+            alert('保存失败: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('保存失败');
+    });
+}
+
+// 处理备注输入框按键事件
+function handleRemarkKeypress(event, crawlId) {
+    if (event.key === 'Enter') {
+        saveRemark(crawlId);
+    } else if (event.key === 'Escape') {
+        const display = document.getElementById(`remark-display-${crawlId}`);
+        const input = document.getElementById(`remark-input-${crawlId}`);
+        
+        display.classList.remove('d-none');
+        input.classList.add('d-none');
+        input.value = display.textContent === '-' ? '' : display.textContent;
+    }
+}
+
+// 确认注销账户
+function confirmDeleteAccount() {
+    if (confirm('最后确认：您确定要注销账户吗？此操作将永久删除您的所有数据，不可恢复！')) {
+        fetch('/api/delete-account', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('账户已成功注销');
+                window.location.href = '/';
+            } else {
+                alert('注销失败：' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('注销失败:', error);
+            alert('注销失败，请重试');
+        });
+    }
+}
+</script>
+{% endblock %}

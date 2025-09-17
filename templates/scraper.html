@@ -1,0 +1,610 @@
+{% extends "base.html" %}
+
+{% block title %}数据采集 - 超视职场|"智联招聘"数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="bi bi-download"></i> 数据采集</h2>
+        <p class="text-muted">配置并启动招聘数据爬取任务</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- 爬取配置 -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gear"></i> 爬取配置</h5>
+            </div>
+            <div class="card-body">
+                <form id="scraperForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="city" class="form-label">目标城市 *</label>
+                                <select class="form-select" id="city" name="city">
+                                    <option value="">请选择城市</option>
+                                    <option value="北京">北京</option>
+                                    <option value="上海">上海</option>
+                                    <option value="广州">广州</option>
+                                    <option value="深圳">深圳</option>
+                                    <option value="天津">天津</option>
+                                    <option value="武汉">武汉</option>
+                                    <option value="西安">西安</option>
+                                    <option value="成都">成都</option>
+                                    <option value="沈阳">沈阳</option>
+                                    <option value="南京">南京</option>
+                                    <option value="杭州">杭州</option>
+                                    <option value="苏州">苏州</option>
+                                    <option value="重庆">重庆</option>
+                                    <option value="长沙">长沙</option>
+                                    <option value="厦门">厦门</option>
+                                    <option value="南昌">南昌</option>
+                                    <option value="大连">大连</option>
+                                    <option value="青岛">青岛</option>
+                                    <option value="郑州">郑州</option>
+                                    <option value="哈尔滨">哈尔滨</option>
+                                    <option value="济南">济南</option>
+                                    <option value="合肥">合肥</option>
+                                </select>
+                                
+                                <!-- 手动输入城市代码 -->
+                                <div class="mt-2">
+                                    <label for="cityCode" class="form-label">或手动输入城市代码</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="cityCode" name="cityCode" placeholder="例如：530">
+                                        <button type="button" class="btn btn-outline-info" id="cityCodeInfo" data-bs-toggle="tooltip" data-bs-placement="top" title="如何获取城市对应代码？">
+                                            <i class="fas fa-info-circle"></i>
+                                        </button>
+                                    </div>
+                                    <div class="form-text">
+                                        <span class="text-info" style="cursor: pointer;" id="cityCodeHelp">如何获取城市对应代码？</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="maxPages" class="form-label">最大页数</label>
+                                <input type="number" class="form-control" id="maxPages" name="maxPages" value="5" min="1" max="50">
+                                <div class="form-text">建议不超过20页，避免被反爬</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="keyword" class="form-label">关键词</label>
+                                <input type="text" class="form-control" id="keyword" name="keyword" placeholder="如：Python、Java、前端等">
+                                <div class="form-text">留空则爬取所有职位</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="delay" class="form-label">请求延迟(秒)</label>
+                                <input type="number" class="form-control" id="delay" name="delay" value="2" min="1" max="10" step="0.5">
+                                <div class="form-text">延迟时间越长，被封IP的风险越小</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 薪资范围 -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="salaryMin" class="form-label">最低薪资(元/月)</label>
+                                <input type="number" class="form-control" id="salaryMin" name="salaryMin" placeholder="如：6000" min="0">
+                                <div class="form-text">留空表示不限制最低薪资</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="salaryMax" class="form-label">最高薪资(元/月)</label>
+                                <input type="number" class="form-control" id="salaryMax" name="salaryMax" placeholder="如：12000" min="0">
+                                <div class="form-text">留空表示不限制最高薪资</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 学历和经验要求 -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="education" class="form-label">学历要求</label>
+                                <select class="form-select" id="education" name="education">
+                                    <option value="">不限</option>
+                                    <option value="9">初中及以下</option>
+                                    <option value="7">高中</option>
+                                    <option value="12">中专/技校</option>
+                                    <option value="5">大专</option>
+                                    <option value="4">本科</option>
+                                    <option value="3">硕士</option>
+                                    <option value="1">博士</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">工作经验(年)</label>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <input type="number" class="form-control" id="experienceMin" name="experienceMin" placeholder="最少" min="0" max="20">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="number" class="form-control" id="experienceMax" name="experienceMax" placeholder="最多" min="0" max="20">
+                                    </div>
+                                </div>
+                                <div class="form-text">留空表示不限制工作经验</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 工作类型和公司性质 -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="jobType" class="form-label">工作类型</label>
+                                <select class="form-select" id="jobType" name="jobType">
+                                    <option value="">不限</option>
+                                    <option value="2">全职</option>
+                                    <option value="1">兼职/临时</option>
+                                    <option value="4">实习</option>
+                                    <option value="5">校招</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="companyType" class="form-label">公司性质</label>
+                                <select class="form-select" id="companyType" name="companyType">
+                                    <option value="">不限</option>
+                                    <option value="1">国企</option>
+                                    <option value="2;3">外企</option>
+                                    <option value="4">合资</option>
+                                    <option value="5">民营</option>
+                                    <option value="9">上市公司</option>
+                                    <option value="8">股份制企业</option>
+                                    <option value="6;10">事业单位</option>
+                                    <option value="11;12;13;14;15;16;7">其他企业</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 公司规模 -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="companySize" class="form-label">公司规模</label>
+                                <select class="form-select" id="companySize" name="companySize">
+                                    <option value="">不限</option>
+                                    <option value="1">20人以下</option>
+                                    <option value="2">20-99人</option>
+                                    <option value="3">100-299人</option>
+                                    <option value="8">300-499人</option>
+                                    <option value="4">500-999人</option>
+                                    <option value="5">1000-9999人</option>
+                                    <option value="6">10000人以上</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <!-- 空列，保持布局平衡 -->
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <label for="remark" class="form-label">备注</label>
+                                <input type="text" class="form-control" id="remark" name="remark" placeholder="为本次爬取添加备注信息（可选）">
+                                <div class="form-text">可以记录本次爬取的目的或其他说明</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" id="startBtn">
+                            <i class="bi bi-play-fill"></i> 开始爬取
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- 爬取状态 -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-activity"></i> 爬取状态</h5>
+            </div>
+            <div class="card-body">
+                <div id="status-idle" class="text-center">
+                    <i class="bi bi-pause-circle display-4 text-muted"></i>
+                    <p class="text-muted mt-2">等待开始</p>
+                </div>
+                
+                <div id="status-running" class="text-center" style="display: none;">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">爬取中...</span>
+                    </div>
+                    <p class="text-primary">正在爬取数据...</p>
+                    <div class="progress mb-3">
+                        <div class="progress-bar" role="progressbar" style="width: 0%" id="progressBar"></div>
+                    </div>
+                    <small class="text-muted" id="progressText">准备中...</small>
+                    <hr>
+                    <button class="btn btn-danger btn-sm" id="stopBtn">
+                        <i class="bi bi-stop-fill"></i> 停止爬取
+                    </button>
+                </div>
+                
+                <div id="status-completed" class="text-center" style="display: none;">
+                    <i class="bi bi-check-circle display-4 text-success"></i>
+                    <p class="text-success mt-2">爬取完成</p>
+                    <div id="result-summary"></div>
+                </div>
+                
+                <div id="status-error" class="text-center" style="display: none;">
+                    <i class="bi bi-exclamation-triangle display-4 text-danger"></i>
+                    <p class="text-danger mt-2">爬取失败</p>
+                    <div id="error-message" class="alert alert-danger"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 使用说明 -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-info-circle"></i> 使用说明</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small">
+                    <li><i class="bi bi-check text-success"></i> 选择目标城市和关键词</li>
+                    <li><i class="bi bi-check text-success"></i> 设置合适的页数和延迟</li>
+                    <li><i class="bi bi-check text-success"></i> 点击开始爬取按钮</li>
+                    <li><i class="bi bi-check text-success"></i> 等待爬取完成</li>
+                    <li><i class="bi bi-exclamation-triangle text-warning"></i> 请合理设置延迟时间</li>
+                    <li><i class="bi bi-exclamation-triangle text-warning"></i> 避免频繁大量爬取</li>
+                    <li>🙌</li>
+                    <li><i class="bi bi-check text-success"></i> 启动爬取后，可以随时离开该页面，这并不会中断服务😊</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 爬取日志 -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-terminal"></i> 爬取日志</h5>
+            </div>
+            <div class="card-body">
+                <div id="log-container" class="bg-dark text-light p-3 rounded" style="height: 300px; overflow-y: auto; font-family: monospace;">
+                    <div class="text-muted">等待开始爬取...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let isScrapingRunning = false;
+let statusCheckInterval;
+
+// 表单提交
+document.getElementById('scraperForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    if (isScrapingRunning) {
+        alert('爬取任务正在进行中，请等待完成或先停止当前任务');
+        return;
+    }
+    
+    const formData = new FormData(this);
+    const config = {
+        city: formData.get('city'),
+        cityCode: formData.get('cityCode') || '',
+        maxPages: parseInt(formData.get('maxPages')),
+        keyword: formData.get('keyword') || '',
+        remark: formData.get('remark') || '',
+        delay: parseFloat(formData.get('delay')),
+        salaryMin: formData.get('salaryMin') || '',
+        salaryMax: formData.get('salaryMax') || '',
+        education: formData.get('education') || '',
+        experienceMin: formData.get('experienceMin') || '',
+        experienceMax: formData.get('experienceMax') || '',
+        jobType: formData.get('jobType') || '',
+        companyType: formData.get('companyType') || '',
+        companySize: formData.get('companySize') || ''
+    };
+    
+    // 验证城市选择或城市代码输入
+    if (!config.city && !config.cityCode) {
+        alert('请选择目标城市或输入城市代码');
+        return;
+    }
+    
+    // 如果输入了城市代码，验证格式
+    if (config.cityCode && !/^\d+$/.test(config.cityCode)) {
+        alert('城市代码必须为数字');
+        return;
+    }
+    
+    startScraping(config);
+});
+
+// 开始爬取
+function startScraping(config) {
+    fetch('/api/start_scraping', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(config)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            isScrapingRunning = true;
+            showStatus('running');
+            addLog('开始爬取任务...');
+            const cityInfo = config.cityCode ? `城市代码: ${config.cityCode}` : `目标城市: ${config.city}`;
+            addLog(cityInfo);
+            addLog(`最大页数: ${config.maxPages}`);
+            addLog(`关键词: ${config.keyword || '全部'}`);
+            addLog(`请求延迟: ${config.delay}秒`);
+            
+            // 显示筛选条件
+            if (config.salaryMin || config.salaryMax) {
+                const salaryRange = `${config.salaryMin || '0'}-${config.salaryMax || '不限'}`;
+                addLog(`薪资范围: ${salaryRange}元/月`);
+            }
+            if (config.education) {
+                const educationMap = {'9':'初中及以下','7':'高中','12':'中专/技校','5':'大专','4':'本科','3':'硕士','1':'博士'};
+                addLog(`学历要求: ${educationMap[config.education] || config.education}`);
+            }
+            if (config.experienceMin || config.experienceMax) {
+                const expRange = `${config.experienceMin || '0'}-${config.experienceMax || '不限'}`;
+                addLog(`工作经验: ${expRange}年`);
+            }
+            if (config.jobType) {
+                const jobTypeMap = {'1':'兼职/临时','2':'全职','4':'实习','5':'校招'};
+                addLog(`工作类型: ${jobTypeMap[config.jobType] || config.jobType}`);
+            }
+            if (config.companyType) {
+                const companyTypeMap = {'1':'国企','2;3':'外企','4':'合资','5':'民营','9':'上市公司','8':'股份制企业','6;10':'事业单位'};
+                addLog(`公司性质: ${companyTypeMap[config.companyType] || '其他企业'}`);
+            }
+            if (config.companySize) {
+                const companySizeMap = {'1':'20人以下','2':'20-99人','3':'100-299人','8':'300-499人','4':'500-999人','5':'1000-9999人','6':'10000人以上'};
+                addLog(`公司规模: ${companySizeMap[config.companySize] || config.companySize}`);
+            }
+            
+            // 开始检查状态
+            statusCheckInterval = setInterval(checkScrapingStatus, 2000);
+        } else {
+            alert('启动爬取失败: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('启动爬取失败: ' + error.message);
+    });
+}
+
+// 停止爬取
+document.getElementById('stopBtn').addEventListener('click', function() {
+    fetch('/api/stop_scraping', {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            addLog('正在停止爬取任务...');
+            // 重置状态和表单
+            setTimeout(() => {
+                isScrapingRunning = false;
+                showStatus('idle');
+                resetForm();
+                clearInterval(statusCheckInterval);
+                statusCheckInterval = null;
+            }, 1000);
+        } else {
+            alert('停止爬取失败: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('停止爬取失败: ' + error.message);
+    });
+});
+
+// 检查爬取状态
+function checkScrapingStatus() {
+    fetch('/api/scraping_status')
+    .then(response => response.json())
+    .then(data => {
+        if (data.is_running) {
+            // 如果爬取正在运行，恢复配置和状态
+            if (!isScrapingRunning) {
+                isScrapingRunning = true;
+                showStatus('running');
+                restoreScrapingConfig(data.config);
+                addLog('检测到正在运行的爬取任务，已恢复状态');
+                // 开始状态检查
+                if (!statusCheckInterval) {
+                    statusCheckInterval = setInterval(checkScrapingStatus, 2000);
+                }
+            }
+            
+            updateProgress(data.progress);
+            if (data.current_page) {
+                document.getElementById('progressText').textContent = 
+                    `正在爬取第 ${data.current_page} 页...`;
+            }
+            if (data.log) {
+                addLog(data.log);
+            }
+        } else {
+            // 爬取结束
+            clearInterval(statusCheckInterval);
+            statusCheckInterval = null;
+            isScrapingRunning = false;
+            
+            if (data.error) {
+                showStatus('error');
+                document.getElementById('error-message').textContent = data.error;
+                addLog('爬取失败: ' + data.error);
+            } else if (data.total_jobs > 0) {
+                showStatus('completed');
+                const summary = `爬取完成！共获取 ${data.total_jobs || 0} 个职位数据`;
+                document.getElementById('result-summary').innerHTML = 
+                    `<div class="alert alert-success">${summary}</div>`;
+                addLog(summary);
+            } else {
+                showStatus('idle');
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error checking status:', error);
+    });
+}
+
+// 显示状态
+function showStatus(status) {
+    const statuses = ['idle', 'running', 'completed', 'error'];
+    statuses.forEach(s => {
+        document.getElementById(`status-${s}`).style.display = s === status ? 'block' : 'none';
+    });
+    
+    // 更新按钮状态
+    const startBtn = document.getElementById('startBtn');
+    if (status === 'running') {
+        startBtn.disabled = true;
+        startBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> 爬取中...';
+    } else {
+        startBtn.disabled = false;
+        startBtn.innerHTML = '<i class="bi bi-play-fill"></i> 开始爬取';
+    }
+}
+
+// 更新进度
+function updateProgress(progress) {
+    const progressBar = document.getElementById('progressBar');
+    progressBar.style.width = progress + '%';
+    progressBar.textContent = Math.round(progress) + '%';
+}
+
+// 添加日志
+function addLog(message) {
+    const logContainer = document.getElementById('log-container');
+    const timestamp = new Date().toLocaleTimeString();
+    const logEntry = document.createElement('div');
+    logEntry.innerHTML = `<span class="text-muted">[${timestamp}]</span> ${message}`;
+    logContainer.appendChild(logEntry);
+    logContainer.scrollTop = logContainer.scrollHeight;
+}
+
+// 城市代码信息弹框
+function showCityCodeInfo() {
+    const message = '打开 https://www.zhaopin.com/sou 网站，手动选择地址，观察网站url中的/jl{xxx}/，其中的{xxx}是城市代码，手动输入进行爬取即可，示例url：https://www.zhaopin.com/sou/jl489/p1';
+    
+    if (confirm(message)) {
+        // 用户点击确定后可以执行其他操作
+    }
+}
+
+// 恢复爬取配置
+function restoreScrapingConfig(config) {
+    if (!config) return;
+    
+    // 恢复城市选择
+    if (config.city) {
+        document.getElementById('city').value = config.city;
+        document.getElementById('cityCode').value = '';
+        document.getElementById('cityCode').disabled = true;
+    } else if (config.cityCode) {
+        document.getElementById('cityCode').value = config.cityCode;
+        document.getElementById('city').value = '';
+        document.getElementById('city').disabled = true;
+    }
+    
+    // 恢复其他配置
+    if (config.max_pages) {
+        document.getElementById('maxPages').value = config.max_pages;
+    }
+    if (config.keyword) {
+        document.getElementById('keyword').value = config.keyword;
+    }
+    if (config.remark) {
+        document.getElementById('remark').value = config.remark;
+    }
+    if (config.delay) {
+        document.getElementById('delay').value = config.delay;
+    }
+}
+
+// 重置表单
+function resetForm() {
+    // 重置所有表单字段
+    document.getElementById('city').value = '';
+    document.getElementById('cityCode').value = '';
+    document.getElementById('maxPages').value = '5';
+    document.getElementById('keyword').value = '';
+    document.getElementById('remark').value = '';
+    document.getElementById('delay').value = '2';
+    
+    // 重新启用所有字段
+    document.getElementById('city').disabled = false;
+    document.getElementById('cityCode').disabled = false;
+    
+    // 清空结果显示
+    document.getElementById('result-summary').innerHTML = '';
+    document.getElementById('error-message').textContent = '';
+}
+
+// 页面加载时检查状态
+window.addEventListener('load', function() {
+    checkScrapingStatus();
+    
+    // 绑定城市代码信息按钮事件
+    document.getElementById('cityCodeInfo').addEventListener('click', showCityCodeInfo);
+    document.getElementById('cityCodeHelp').addEventListener('click', showCityCodeInfo);
+    
+    // 初始化Bootstrap工具提示
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+
+// 城市选择和代码输入互斥逻辑
+document.addEventListener('DOMContentLoaded', function() {
+    const citySelect = document.getElementById('city');
+    const cityCodeInput = document.getElementById('cityCode');
+    
+    // 当选择城市时，清空代码输入
+    citySelect.addEventListener('change', function() {
+        if (this.value) {
+            cityCodeInput.value = '';
+        }
+    });
+    
+    // 当输入代码时，清空城市选择
+    cityCodeInput.addEventListener('input', function() {
+        if (this.value) {
+            citySelect.value = '';
+        }
+    });
+});
+</script>
+{% endblock %}

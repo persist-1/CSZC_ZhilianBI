@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 超视职场|"智联招聘"数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-primary text-white p-5 rounded mb-4">
+            <h1 class="display-4">超视职场|"智联招聘"数据分析系统</h1>
+            <p class="lead">智能化招聘数据采集、存储与可视化分析平台</p>
+            <hr class="my-4">
+            <p>支持多城市&关键词的招聘数据爬取，提供丰富的数据分析和可视化功能</p>
+            <a class="btn btn-light btn-lg" href="{{ url_for('scraper_page') }}" role="button">
+                <i class="bi bi-download"></i> 开始数据采集
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- 功能卡片 -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-download display-4 text-primary mb-3"></i>
+                <h5 class="card-title">数据采集</h5>
+                <p class="card-text">支持多个招聘网站的数据爬取，自动去重和数据清洗</p>
+                <a href="{{ url_for('scraper_page') }}" class="btn btn-primary">开始采集</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-table display-4 text-success mb-3"></i>
+                <h5 class="card-title">数据查看</h5>
+                <p class="card-text">浏览和搜索已采集的招聘数据，支持分页和筛选</p>
+                <a href="{{ url_for('data_view') }}" class="btn btn-success">查看数据</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-bar-chart display-4 text-warning mb-3"></i>
+                <h5 class="card-title">数据分析</h5>
+                <p class="card-text">多维度数据分析和可视化图表展示</p>
+                <a href="{{ url_for('analysis') }}" class="btn btn-warning">数据分析</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 爬取记录 -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-clock-history"></i> 最近爬取记录
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if crawl_records %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>爬取记录ID</th>
+                                <th>城市</th>
+                                <th>关键词</th>
+                                <th>备注</th>
+                                <th>数据条数</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in crawl_records[:10] %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-primary">{{ record.crawl_id }}</span>
+                                </td>
+                                <td>{{ record.city or '-' }}</td>
+                                <td>{{ record.keyword or '-' }}</td>
+                                <td>
+                                    <span class="remark-display" id="remark-display-{{ record.crawl_id }}">{{ record.remark or '-' }}</span>
+                                    <input type="text" class="form-control form-control-sm remark-input d-none" 
+                                           id="remark-input-{{ record.crawl_id }}" value="{{ record.remark or '' }}" 
+                                           onblur="saveRemark({{ record.crawl_id }})" onkeypress="handleRemarkKeypress(event, {{ record.crawl_id }})">
+                                    <button class="btn btn-sm btn-outline-secondary ms-1" onclick="editRemark({{ record.crawl_id }})">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                </td>
+                                <td>{{ record.job_count }} 条</td>
+                                <td>
+                                    <a href="{{ url_for('data_view', crawl_id=record.crawl_id) }}" class="btn btn-sm btn-outline-primary me-2">
+                                        <i class="bi bi-eye"></i> 查看数据
+                                    </a>
+                                    <a href="{{ url_for('analysis', crawl_id=record.crawl_id) }}" class="btn btn-sm btn-outline-success me-2">
+                                        <i class="bi bi-bar-chart"></i> 分析
+                                    </a>
+                                    <a href="/api/download-csv/{{ record.crawl_id }}" class="btn btn-sm btn-outline-info me-2" download>
+                                        <i class="bi bi-download"></i> 下载CSV
+                                    </a>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteRecord({{ record.crawl_id }})">
+                                        <i class="bi bi-trash"></i> 删除
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-inbox display-4 text-muted"></i>
+                    <p class="text-muted mt-3">暂无爬取记录</p>
+                    <a href="{{ url_for('scraper_page') }}" class="btn btn-primary">
+                        <i class="bi bi-download"></i> 开始第一次数据采集
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 系统特性 -->
+<div class="row mt-5">
+    <div class="col-12">
+        <h3 class="text-center mb-4">系统特性</h3>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+        <i class="bi bi-shield-check display-4 text-success mb-3"></i>
+        <h5>数据可靠</h5>
+        <p class="text-muted">自动去重和数据验证，确保数据质量</p>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+        <i class="bi bi-speedometer2 display-4 text-info mb-3"></i>
+        <h5>高效采集</h5>
+        <p class="text-muted">智能延迟和并发控制，提高采集效率</p>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+        <i class="bi bi-graph-up display-4 text-warning mb-3"></i>
+        <h5>可视化分析</h5>
+        <p class="text-muted">多种图表类型，直观展示数据趋势</p>
+    </div>
+    <div class="col-md-3 text-center mb-4">
+        <i class="bi bi-server display-4 text-danger mb-3"></i>
+        <h5>数据管理</h5>
+        <p class="text-muted">SQLite数据库存储，支持历史数据追踪</p>
+    </div>
+</div>
+
+<script>
+function editRemark(crawlId) {
+    const display = document.getElementById(`remark-display-${crawlId}`);
+    const input = document.getElementById(`remark-input-${crawlId}`);
+    
+    display.classList.add('d-none');
+    input.classList.remove('d-none');
+    input.focus();
+    input.select();
+}
+
+function saveRemark(crawlId) {
+    const display = document.getElementById(`remark-display-${crawlId}`);
+    const input = document.getElementById(`remark-input-${crawlId}`);
+    const newRemark = input.value.trim();
+    
+    fetch('/api/update-remark', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            crawl_id: crawlId,
+            remark: newRemark
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            display.textContent = newRemark || '-';
+            display.classList.remove('d-none');
+            input.classList.add('d-none');
+        } else {
+            alert('保存失败: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('保存失败');
+    });
+}
+
+function handleRemarkKeypress(event, crawlId) {
+    if (event.key === 'Enter') {
+        saveRemark(crawlId);
+    } else if (event.key === 'Escape') {
+        const display = document.getElementById(`remark-display-${crawlId}`);
+        const input = document.getElementById(`remark-input-${crawlId}`);
+        
+        display.classList.remove('d-none');
+        input.classList.add('d-none');
+        input.value = display.textContent === '-' ? '' : display.textContent;
+    }
+}
+
+// 删除爬取记录
+function deleteRecord(crawlId) {
+    if (confirm('确定要删除这条爬取记录吗？此操作不可恢复。')) {
+        fetch('/api/delete-crawl-record', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ crawl_id: crawlId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // 刷新页面以更新记录列表
+                location.reload();
+            } else {
+                alert('删除失败：' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('删除失败:', error);
+            alert('删除失败，请重试');
+        });
+    }
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}数据查看 - 超视职场|"智联招聘"数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-table"></i> 数据查看</h2>
+            
+            <!-- 爬取记录选择 -->
+            <div class="dropdown">
+                <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-filter"></i> 
+                    {% if current_crawl_id %}
+                        爬取记录 {{ current_crawl_id }}
+                    {% else %}
+                        选择爬取记录
+                    {% endif %}
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{{ url_for('data_view') }}">全部数据</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    {% for record in crawl_records %}
+                    <li>
+                        <a class="dropdown-item {% if current_crawl_id == record[0] %}active{% endif %}" 
+                           href="{{ url_for('data_view', crawl_id=record[0]) }}">
+                            记录 {{ record[0] }} ({{ record[1] }} 条)
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if jobs %}
+<!-- 数据统计 -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ pagination.total }}</h4>
+                        <p class="mb-0">总职位数</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-briefcase display-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ unique_companies }}</h4>
+                        <p class="mb-0">公司数量</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-building display-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ unique_cities }}</h4>
+                        <p class="mb-0">城市数量</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-geo-alt display-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ avg_salary }}</h4>
+                        <p class="mb-0">平均薪资</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-currency-dollar display-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 数据筛选 -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-funnel"></i> 数据筛选</h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="{{ url_for('data_view') }}" class="row g-3">
+                    <!-- 保持当前爬取记录ID -->
+                    {% if current_crawl_id %}
+                    <input type="hidden" name="crawl_id" value="{{ current_crawl_id }}">
+                    {% endif %}
+                    
+                    <!-- 关键词搜索 -->
+                    <div class="col-md-3">
+                        <label for="keyword" class="form-label">关键词</label>
+                        <input type="text" class="form-control" id="keyword" name="keyword" 
+                               value="{{ request.args.get('keyword', '') }}" placeholder="职位名称或公司名称">
+                    </div>
+                    
+                    <!-- 薪资范围 -->
+                    <div class="col-md-2">
+                        <label for="salary_min" class="form-label">最低薪资</label>
+                        <input type="number" class="form-control" id="salary_min" name="salary_min" 
+                               value="{{ request.args.get('salary_min', '') }}" placeholder="如：6000" min="0">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="salary_max" class="form-label">最高薪资</label>
+                        <input type="number" class="form-control" id="salary_max" name="salary_max" 
+                               value="{{ request.args.get('salary_max', '') }}" placeholder="如：12000" min="0">
+                    </div>
+                    
+                    <!-- 学历要求 -->
+                    <div class="col-md-2">
+                        <label for="education" class="form-label">学历要求</label>
+                        <select class="form-select" id="education" name="education">
+                            <option value="">不限</option>
+                            <option value="初中及以下" {{ 'selected' if request.args.get('education') == '初中及以下' }}>初中及以下</option>
+                            <option value="高中" {{ 'selected' if request.args.get('education') == '高中' }}>高中</option>
+                            <option value="中专" {{ 'selected' if request.args.get('education') == '中专' }}>中专/技校</option>
+                            <option value="大专" {{ 'selected' if request.args.get('education') == '大专' }}>大专</option>
+                            <option value="本科" {{ 'selected' if request.args.get('education') == '本科' }}>本科</option>
+                            <option value="硕士" {{ 'selected' if request.args.get('education') == '硕士' }}>硕士</option>
+                            <option value="博士" {{ 'selected' if request.args.get('education') == '博士' }}>博士</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 工作地点 -->
+                    <div class="col-md-3">
+                        <label for="location" class="form-label">工作地点</label>
+                        <input type="text" class="form-control" id="location" name="location" 
+                               value="{{ request.args.get('location', '') }}" placeholder="如：北京、上海">
+                    </div>
+                    
+                    <!-- 公司类型 -->
+                    <div class="col-md-2">
+                        <label for="company_type" class="form-label">公司性质</label>
+                        <select class="form-select" id="company_type" name="company_type">
+                            <option value="">不限</option>
+                            <option value="国企" {{ 'selected' if request.args.get('company_type') == '国企' }}>国企</option>
+                            <option value="外企" {{ 'selected' if request.args.get('company_type') == '外企' }}>外企</option>
+                            <option value="合资" {{ 'selected' if request.args.get('company_type') == '合资' }}>合资</option>
+                            <option value="民营" {{ 'selected' if request.args.get('company_type') == '民营' }}>民营</option>
+                            <option value="上市公司" {{ 'selected' if request.args.get('company_type') == '上市公司' }}>上市公司</option>
+                            <option value="股份制" {{ 'selected' if request.args.get('company_type') == '股份制' }}>股份制企业</option>
+                            <option value="事业单位" {{ 'selected' if request.args.get('company_type') == '事业单位' }}>事业单位</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 公司规模 -->
+                    <div class="col-md-2">
+                        <label for="company_size" class="form-label">公司规模</label>
+                        <select class="form-select" id="company_size" name="company_size">
+                            <option value="">不限</option>
+                            <option value="20人以下" {{ 'selected' if request.args.get('company_size') == '20人以下' }}>20人以下</option>
+                            <option value="20-99人" {{ 'selected' if request.args.get('company_size') == '20-99人' }}>20-99人</option>
+                            <option value="100-299人" {{ 'selected' if request.args.get('company_size') == '100-299人' }}>100-299人</option>
+                            <option value="300-499人" {{ 'selected' if request.args.get('company_size') == '300-499人' }}>300-499人</option>
+                            <option value="500-999人" {{ 'selected' if request.args.get('company_size') == '500-999人' }}>500-999人</option>
+                            <option value="1000-9999人" {{ 'selected' if request.args.get('company_size') == '1000-9999人' }}>1000-9999人</option>
+                            <option value="10000人以上" {{ 'selected' if request.args.get('company_size') == '10000人以上' }}>10000人以上</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 操作按钮 -->
+                    <div class="col-md-6">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search"></i> 筛选
+                            </button>
+                            <a href="{{ url_for('data_view', crawl_id=current_crawl_id) }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-clockwise"></i> 重置
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 数据表格 -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">职位列表</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>职位名称</th>
+                                <th>公司名称</th>
+                                <th>薪资范围</th>
+                                <th>工作地点</th>
+                                <th>经验要求</th>
+                                <th>学历要求</th>
+                                <th>公司类型</th>
+                                <th>公司规模</th>
+                                <th>主营业务</th>
+                                <th>职位详情</th>
+                                <th>爬取记录</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in jobs %}
+                            <tr>
+                                <td>
+                                    <strong>{{ job.job_name }}</strong>
+                                    {% if job.job_url %}
+                                    <br><small><a href="{{ job.job_url }}" target="_blank" class="text-muted">查看详情</a></small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ job.company_name }}</td>
+                                <td>
+                                    {% if job.salary_range %}
+                                        <span class="badge bg-success">{{ job.salary_range }}</span>
+                                    {% else %}
+                                        <span class="text-muted">未提供</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ job.location }}</td>
+                                <td>{{ job.experience or '不限' }}</td>
+                                <td>{{ job.education or '不限' }}</td>
+                                <td>{{ job.company_type or '未知' }}</td>
+                                <td>{{ job.company_size or '未知' }}</td>
+                                <td>{{ job.company_main or '未知' }}</td>
+                                <td>
+                                    {% if job.job_info %}
+                                        <div class="job-info-cell" style="max-width: 200px; max-height: 100px; overflow-y: auto;">
+                                            <small>{{ job.job_info[:200] }}{% if job.job_info|length > 200 %}...{% endif %}</small>
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted">暂无详情</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">{{ job.crawl_id }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 分页 -->
+                {% if pagination.pages > 1 %}
+                <nav aria-label="数据分页">
+                    <ul class="pagination justify-content-center">
+                        {% if pagination.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('data_view', page=pagination.prev_num, crawl_id=current_crawl_id) }}">
+                                    <i class="bi bi-chevron-left"></i> 上一页
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for page_num in pagination.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != pagination.page %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('data_view', page=page_num, crawl_id=current_crawl_id) }}">{{ page_num }}</a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if pagination.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('data_view', page=pagination.next_num, crawl_id=current_crawl_id) }}">
+                                    下一页 <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- 无数据状态 -->
+<div class="row">
+    <div class="col-12">
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-1 text-muted"></i>
+            <h3 class="text-muted mt-3">暂无数据</h3>
+            <p class="text-muted">还没有爬取任何招聘数据</p>
+            <a href="{{ url_for('scraper_page') }}" class="btn btn-primary">
+                <i class="bi bi-download"></i> 开始数据采集
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
