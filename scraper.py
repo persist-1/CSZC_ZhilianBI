@@ -3,28 +3,191 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.edge.service import Service as EdgeService
 from selenium.webdriver.edge.options import Options as EdgeOptions
+from selenium.webdriver.chrome.service import Service as ChromeService
+from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.action_chains import ActionChains
 from webdriver_manager.microsoft import EdgeChromiumDriverManager
+from webdriver_manager.chrome import ChromeDriverManager
 import time
 import random
 import config
 from database import save_to_database
 
+def get_common_browser_options():
+    """获取公共的浏览器配置选项"""
+    common_args = [
+        "--headless",
+        "--no-sandbox",
+        "--disable-dev-shm-usage",
+        "--disable-gpu",
+        "--disable-extensions",
+        "--disable-plugins",
+        "--disable-images",
+        "--disable-javascript",
+        "--disable-blink-features=AutomationControlled",
+        "--disable-web-security",
+        "--allow-running-insecure-content",
+        "--ignore-certificate-errors",
+        "--ignore-ssl-errors",
+        "--ignore-certificate-errors-spki-list",
+        "--disable-features=VizDisplayCompositor,TranslateUI",
+        "--disable-background-timer-throttling",
+        "--disable-backgrounding-occluded-windows",
+        "--disable-renderer-backgrounding",
+        "--disable-ipc-flooding-protection",
+        "--disable-hang-monitor",
+        "--disable-prompt-on-repost",
+        "--disable-sync",
+        "--disable-translate",
+        "--metrics-recording-only",
+        "--no-first-run",
+        "--safebrowsing-disable-auto-update",
+        "--enable-automation",
+        "--password-store=basic",
+        "--use-mock-keychain",
+        "--log-level=3",
+        "--silent",
+        "--window-size=1920,1080"
+    ]
+    
+    experimental_options = {
+        'excludeSwitches': ['enable-logging'],
+        'useAutomationExtension': False,
+        'prefs': {
+            'profile.default_content_setting_values.notifications': 2,
+            'profile.default_content_settings.popups': 0,
+            'profile.managed_default_content_settings.images': 2
+        }
+    }
+    
+    return common_args, experimental_options
+
+def configure_browser_options(options_class):
+    """配置浏览器选项的通用函数"""
+    options = options_class()
+    common_args, experimental_options = get_common_browser_options()
+    
+    # 添加所有公共参数
+    for arg in common_args:
+        options.add_argument(arg)
+    
+    # 设置用户代理
+    options.add_argument(f"user-agent={random.choice(config.USER_AGENTS)}")
+    
+    # 添加实验性选项
+    for key, value in experimental_options.items():
+        options.add_experimental_option(key, value)
+    
+    return options
+
+def setup_driver_timeouts(driver):
+    """设置驱动超时和隐藏webdriver特征"""
+    driver.set_page_load_timeout(30)
+    driver.implicitly_wait(10)
+    driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+
 def init_driver():
     """初始化浏览器驱动"""
-    options = EdgeOptions()
-    options.add_argument("--headless")
-    options.add_argument("--disable-gpu")
-    options.add_argument(f"user-agent={random.choice(config.USER_AGENTS)}")
-    options.add_argument("--disable-blink-features=AutomationControlled")
-    options.add_argument("--log-level=3")  # 减少日志输出
-    options.add_experimental_option('excludeSwitches', ['enable-logging'])
+    # 尝试多种浏览器驱动初始化方案
+    drivers_to_try = [
+        ("Edge", init_edge_driver),
+        ("Chrome", init_chrome_driver),
+        ("Edge (fallback)", init_edge_driver_fallback)
+    ]
+    
+    for driver_name, driver_func in drivers_to_try:
+        try:
+            print(f"🔄 尝试初始化 {driver_name} 浏览器...")
+            driver = driver_func()
+            print(f"✅ {driver_name} 浏览器初始化成功")
+            return driver
+        except Exception as e:
+            print(f"❌ {driver_name} 浏览器初始化失败: {e}")
+            continue
+    
+    raise Exception("所有浏览器驱动初始化都失败了")
 
-    service = EdgeService(EdgeChromiumDriverManager().install())
-    driver = webdriver.Edge(service=service, options=options)
-    return driver
+def init_edge_driver():
+    """初始化Edge浏览器驱动"""
+    try:
+        # 配置Edge选项
+        options = configure_browser_options(EdgeOptions)
+        
+        # 尝试下载Edge驱动
+        try:
+            driver_path = EdgeChromiumDriverManager().install()
+        except Exception as cache_error:
+            print(f"⚠️ Edge驱动下载失败: {cache_error}")
+            raise Exception(f"Edge驱动下载失败: {cache_error}")
+        
+        service = EdgeService(driver_path)
+        driver = webdriver.Edge(service=service, options=options)
+        
+        # 设置超时和隐藏特征
+        setup_driver_timeouts(driver)
+        
+        return driver
+    except Exception as e:
+        raise Exception(f"Edge驱动初始化失败: {e}")
+
+def init_chrome_driver():
+    """初始化Chrome浏览器驱动"""
+    try:
+        # 配置Chrome选项
+        options = configure_browser_options(ChromeOptions)
+        
+        # 尝试下载Chrome驱动
+        try:
+            driver_path = ChromeDriverManager().install()
+        except Exception as cache_error:
+            print(f"⚠️ Chrome驱动下载失败: {cache_error}")
+            raise Exception(f"Chrome驱动下载失败: {cache_error}")
+        
+        service = ChromeService(driver_path)
+        driver = webdriver.Chrome(service=service, options=options)
+        
+        # 设置超时和隐藏特征
+        setup_driver_timeouts(driver)
+        
+        return driver
+    except Exception as e:
+        raise Exception(f"Chrome驱动初始化失败: {e}")
+
+def init_edge_driver_fallback():
+    """Edge浏览器驱动备用方案（简化配置）"""
+    try:
+        # 使用最简化的配置
+        options = EdgeOptions()
+        options.add_argument('--headless')
+        options.add_argument('--no-sandbox')
+        options.add_argument('--disable-dev-shm-usage')
+        options.add_argument('--disable-gpu')
+        options.add_argument('--window-size=1920,1080')
+        
+        # 尝试使用系统默认的Edge驱动
+        try:
+            service = EdgeService()
+            driver = webdriver.Edge(service=service, options=options)
+        except Exception as system_error:
+            print(f"⚠️ 系统默认Edge驱动失败: {system_error}")
+            # 如果系统默认失败，尝试下载
+            try:
+                driver_path = EdgeChromiumDriverManager().install()
+                service = EdgeService(driver_path)
+                driver = webdriver.Edge(service=service, options=options)
+            except Exception as download_error:
+                raise Exception(f"Edge驱动下载也失败: {download_error}")
+        
+        # 基本超时设置
+        driver.set_page_load_timeout(30)
+        driver.implicitly_wait(10)
+        
+        return driver
+    except Exception as e:
+        raise Exception(f"Edge备用驱动初始化失败: {e}")
+        raise Exception("所有浏览器驱动初始化都失败了")
 
 def scrape_page(driver, conn, area, crawl_id, user_id=None, max_jobs=config.SCRAPER_SETTINGS['max_jobs_per_page']):
     """爬取单个页面的数据"""

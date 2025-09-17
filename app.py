@@ -480,20 +480,14 @@ def start_scraping():
                 return jsonify({'success': False, 'message': '数据库连接失败'})
                 
             crawl_id = get_next_crawl_id(conn)
-            
+        ###########################################   
             # 保存爬取记录信息
             from database import save_crawl_info
-            actual_crawl_id = save_crawl_info(conn, crawl_id, user_id, city_display, max_pages, keyword, remark)
+            save_crawl_info(conn, crawl_id, user_id, city_display, max_pages, keyword, remark)
             
             conn.close()
             
-            # 检查保存是否成功
-            if not actual_crawl_id:
-                return jsonify({'success': False, 'message': '保存爬取记录信息失败，请重试'})
-            
-            # 使用实际的crawl_id
-            crawl_id = actual_crawl_id
-            
+        ###########################################
             # 保存爬取配置到用户状态
             user_status['config'] = {
                 'city': city,

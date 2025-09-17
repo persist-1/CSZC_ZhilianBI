@@ -119,28 +119,18 @@ def create_table_if_not_exists(conn):
     except Exception as e:
         print(f"❌ 创建数据表失败: {e}")
 
-
+###########################################
 def get_next_crawl_id(conn):
     """获取下一个爬取记录ID"""
     try:
         cursor = conn.cursor()
-        
-        # 从jobs表获取最大crawl_id
         cursor.execute("SELECT MAX(crawl_id) FROM jobs")
-        jobs_max = cursor.fetchone()[0] or 0
-        
-        # 从crawl_info表获取最大crawl_id
-        cursor.execute("SELECT MAX(crawl_id) FROM crawl_info")
-        info_max = cursor.fetchone()[0] or 0
-        
-        # 取两者中的最大值，然后加1
-        max_id = max(jobs_max, info_max)
-        return max_id + 1
-        
+        result = cursor.fetchone()[0]
+        return (result + 1) if result else 1
     except Exception as e:
         print(f"❌ 获取爬取ID失败: {e}")
         return 1
-
+###########################################
 
 def fetch_job_data(conn, crawl_id=None, user_id=None, filters=None):
     """从数据库获取职位数据"""
