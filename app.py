@@ -7,7 +7,7 @@ import threading
 import time
 from flask import Flask, render_template, request, jsonify, redirect, url_for, session
 from functools import wraps
-from database import connect_sqlite, fetch_job_data, get_crawl_records, get_next_crawl_id, get_crawl_records_with_info, update_crawl_remark
+from database import connect_sqlite, fetch_job_data, get_crawl_records, get_next_crawl_id, get_crawl_records_with_info, update_crawl_remark, update_crawl_stop_reason
 from chart_utils import generate_charts_data, generate_summary_stats
 from scraper import init_driver, scrape_page
 import config
@@ -398,6 +398,13 @@ def run_scraper_task(city, max_pages, keyword, remark, delay, max_jobs, crawl_id
                 user_status = get_user_status(user_id)
                 user_status['progress'] = 100
                 user_status['log'] = f'爬取完成！共保存 {total_saved} 个职位到数据库'
+                
+                # 设置停止原因为1（完成全部任务）
+                try:
+                    update_crawl_stop_reason(conn, crawl_id, user_id, 1)
+                    print(f"✅ 已将爬取记录 {crawl_id} 的停止原因设置为1（完成全部任务）")
+                except Exception as e:
+                    print(f"❌ 更新停止原因失败: {e}")
             
         except Exception as e:
             with user_lock:
@@ -555,6 +562,20 @@ def stop_scraping():
         
         if not user_status['is_running']:
             return jsonify({'success': False, 'message': '没有正在运行的爬虫任务'})
+        
+        # 获取当前爬取记录ID
+        crawl_id = user_status.get('current_crawl_id')
+        if crawl_id:
+            # 连接数据库并设置停止原因为2（人工结束）
+            conn = connect_sqlite()
+            if conn:
+                try:
+                    update_crawl_stop_reason(conn, crawl_id, user_id, 2)
+                    print(f"🛑 已将爬取记录 {crawl_id} 的停止原因设置为2（人工结束）")
+                except Exception as e:
+                    print(f"❌ 更新停止原因失败: {e}")
+                finally:
+                    conn.close()
         
         # 设置停止标志
         user_status['is_running'] = False

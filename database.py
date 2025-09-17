@@ -114,6 +114,13 @@ def create_table_if_not_exists(conn):
             cursor.execute('ALTER TABLE jobs ADD COLUMN job_url TEXT')
             print("✅ 已为现有数据表添加job_url字段")
         
+        # 检查crawl_info表是否需要添加stop_reason字段
+        cursor.execute("PRAGMA table_info(crawl_info)")
+        crawl_info_columns = [column[1] for column in cursor.fetchall()]
+        if 'stop_reason' not in crawl_info_columns:
+            cursor.execute('ALTER TABLE crawl_info ADD COLUMN stop_reason INTEGER DEFAULT 0')
+            print("✅ 已为crawl_info表添加stop_reason字段")
+        
         conn.commit()
         print("✅ 数据表检查/创建完成")
     except Exception as e:
@@ -553,3 +560,37 @@ def get_crawl_records_with_info(conn, user_id=None):
     except Exception as e:
         print(f"❌ 获取爬取记录失败: {e}")
         return []
+
+
+def update_crawl_stop_reason(conn, crawl_id, user_id, stop_reason):
+    """更新爬取记录的停止原因"""
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE crawl_info SET stop_reason = ? WHERE crawl_id = ? AND user_id = ?",
+            (stop_reason, crawl_id, user_id)
+        )
+        conn.commit()
+        print(f"✅ 更新停止原因成功: crawl_id={crawl_id}, stop_reason={stop_reason}")
+        return cursor.rowcount > 0
+    except Exception as e:
+        print(f"❌ 更新停止原因失败: {e}")
+        conn.rollback()
+        return False
+
+
+def get_crawl_stop_reason(conn, crawl_id, user_id):
+    """获取爬取记录的停止原因"""
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT stop_reason FROM crawl_info WHERE crawl_id = ? AND user_id = ?",
+            (crawl_id, user_id)
+        )
+        row = cursor.fetchone()
+        if row:
+            return row[0]
+        return 0  # 默认值：未知结束
+    except Exception as e:
+        print(f"❌ 获取停止原因失败: {e}")
+        return 0

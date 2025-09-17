@@ -270,17 +270,15 @@ def scrape_page(driver, conn, area, crawl_id, user_id=None, max_jobs=config.SCRA
     saved_count = 0
     for i, job_el in enumerate(job_elements[:max_jobs], 1):
         # 检查是否被停止（每处理一个职位检查一次，但跳过第一次检查避免误判）
-        if has_user_status and user_id and i > 1:
+        if user_id and crawl_id and i > 1:
             try:
-                user_lock = get_user_lock(user_id)
-                with user_lock:
-                    # 直接从全局状态字典获取，避免创建新状态
-                    from app import user_scraping_status
-                    if user_id in user_scraping_status:
-                        user_status = user_scraping_status[user_id]
-                        if not user_status.get('is_running', True):  # 默认为True，避免误判
-                            print(f"🛑 检测到停止信号，已处理 {saved_count} 个职位")
-                            return saved_count
+                # 从数据库检查停止原因，使用传入的conn参数
+                from database import get_crawl_stop_reason
+                stop_reason = get_crawl_stop_reason(conn, crawl_id, user_id)
+                print(f"🔍 检查停止状态: crawl_id={crawl_id}, stop_reason={stop_reason}")
+                if stop_reason == 2:  # 2代表人工结束
+                    print(f"🛑 检测到停止信号（人工结束），已处理 {saved_count} 个职位")
+                    return saved_count
             except Exception as e:
                 print(f"⚠️ 检查停止状态失败: {e}")
                 pass
