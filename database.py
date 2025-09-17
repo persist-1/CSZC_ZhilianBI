@@ -124,9 +124,17 @@ def get_next_crawl_id(conn):
     """获取下一个爬取记录ID"""
     try:
         cursor = conn.cursor()
+        
+        # 同时检查jobs表和crawl_info表的最大crawl_id
         cursor.execute("SELECT MAX(crawl_id) FROM jobs")
-        result = cursor.fetchone()[0]
-        return (result + 1) if result else 1
+        jobs_max = cursor.fetchone()[0] or 0
+        
+        cursor.execute("SELECT MAX(crawl_id) FROM crawl_info")
+        info_max = cursor.fetchone()[0] or 0
+        
+        # 取两个表中的最大值，然后加1
+        max_id = max(jobs_max, info_max)
+        return max_id + 1
     except Exception as e:
         print(f"❌ 获取爬取ID失败: {e}")
         return 1
