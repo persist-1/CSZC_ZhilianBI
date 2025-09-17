@@ -13,42 +13,78 @@ from webdriver_manager.chrome import ChromeDriverManager
 import time
 import random
 import config
+import os
 from database import save_to_database
+
+def get_windows_browser_paths():
+    """获取Windows系统默认浏览器路径"""
+    edge_paths = [
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Users\{}\AppData\Local\Microsoft\Edge\Application\msedge.exe".format(os.getenv('USERNAME', '')),
+        r"C:\Program Files (x86)\Microsoft\Edge Dev\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge Dev\Application\msedge.exe"
+    ]
+    
+    chrome_paths = [
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+        r"C:\Users\{}\AppData\Local\Google\Chrome\Application\chrome.exe".format(os.getenv('USERNAME', '')),
+        r"C:\Program Files\Google\Chrome Beta\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome Beta\Application\chrome.exe"
+    ]
+    
+    # 检查Edge路径
+    edge_exe = None
+    for path in edge_paths:
+        if os.path.exists(path):
+            edge_exe = path
+            break
+    
+    # 检查Chrome路径
+    chrome_exe = None
+    for path in chrome_paths:
+        if os.path.exists(path):
+            chrome_exe = path
+            break
+    
+    return edge_exe, chrome_exe
 
 def get_common_browser_options():
     """获取公共的浏览器配置选项"""
     common_args = [
-        "--headless",
+      #  "--headless",
         "--no-sandbox",
         "--disable-dev-shm-usage",
         "--disable-gpu",
+        "--disable-gpu-sandbox",
+        "--disable-background-timer-throttling",
+        "--disable-backgrounding-occluded-windows",
+        "--disable-renderer-backgrounding",
+        "--disable-features=TranslateUI",
         "--disable-extensions",
         "--disable-plugins",
-        "--disable-images",
-        "--disable-javascript",
         "--disable-blink-features=AutomationControlled",
         "--disable-web-security",
+        "--disable-webgl",
+        "--disable-3d-apis",
         "--allow-running-insecure-content",
         "--ignore-certificate-errors",
         "--ignore-ssl-errors",
         "--ignore-certificate-errors-spki-list",
-        "--disable-features=VizDisplayCompositor,TranslateUI",
-        "--disable-background-timer-throttling",
-        "--disable-backgrounding-occluded-windows",
-        "--disable-renderer-backgrounding",
-        "--disable-ipc-flooding-protection",
         "--disable-hang-monitor",
         "--disable-prompt-on-repost",
         "--disable-sync",
         "--disable-translate",
-        "--metrics-recording-only",
+        "--disable-default-apps",
+        "--disable-client-side-phishing-detection",
+        "--disable-component-extensions-with-background-pages",
         "--no-first-run",
-        "--safebrowsing-disable-auto-update",
+        "--no-default-browser-check",
         "--enable-automation",
         "--password-store=basic",
         "--use-mock-keychain",
         "--log-level=3",
-        "--silent",
         "--window-size=1920,1080"
     ]
     
@@ -89,12 +125,11 @@ def setup_driver_timeouts(driver):
     driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
 
 def init_driver():
-    """初始化浏览器驱动"""
-    # 尝试多种浏览器驱动初始化方案
+    """初始化浏览器驱动（使用优化的fallback方法）"""
+    # 只使用经过验证的fallback方法
     drivers_to_try = [
-        ("Edge", init_edge_driver),
-        ("Chrome", init_chrome_driver),
-        ("Edge (fallback)", init_edge_driver_fallback)
+        ("Edge (fallback)", init_edge_driver_fallback),
+        ("Chrome (fallback)", init_chrome_driver_fallback)
     ]
     
     for driver_name, driver_func in drivers_to_try:
@@ -109,62 +144,26 @@ def init_driver():
     
     raise Exception("所有浏览器驱动初始化都失败了")
 
-def init_edge_driver():
-    """初始化Edge浏览器驱动"""
-    try:
-        # 配置Edge选项
-        options = configure_browser_options(EdgeOptions)
-        
-        # 尝试下载Edge驱动
-        try:
-            driver_path = EdgeChromiumDriverManager().install()
-        except Exception as cache_error:
-            print(f"⚠️ Edge驱动下载失败: {cache_error}")
-            raise Exception(f"Edge驱动下载失败: {cache_error}")
-        
-        service = EdgeService(driver_path)
-        driver = webdriver.Edge(service=service, options=options)
-        
-        # 设置超时和隐藏特征
-        setup_driver_timeouts(driver)
-        
-        return driver
-    except Exception as e:
-        raise Exception(f"Edge驱动初始化失败: {e}")
-
-def init_chrome_driver():
-    """初始化Chrome浏览器驱动"""
-    try:
-        # 配置Chrome选项
-        options = configure_browser_options(ChromeOptions)
-        
-        # 尝试下载Chrome驱动
-        try:
-            driver_path = ChromeDriverManager().install()
-        except Exception as cache_error:
-            print(f"⚠️ Chrome驱动下载失败: {cache_error}")
-            raise Exception(f"Chrome驱动下载失败: {cache_error}")
-        
-        service = ChromeService(driver_path)
-        driver = webdriver.Chrome(service=service, options=options)
-        
-        # 设置超时和隐藏特征
-        setup_driver_timeouts(driver)
-        
-        return driver
-    except Exception as e:
-        raise Exception(f"Chrome驱动初始化失败: {e}")
-
 def init_edge_driver_fallback():
     """Edge浏览器驱动备用方案（简化配置）"""
     try:
         # 使用最简化的配置
         options = EdgeOptions()
-        options.add_argument('--headless')
+       # options.add_argument('--headless')
         options.add_argument('--no-sandbox')
         options.add_argument('--disable-dev-shm-usage')
         options.add_argument('--disable-gpu')
+        options.add_argument('--disable-webgl')
+        options.add_argument('--disable-webgl2')
+        options.add_argument('--enable-unsafe-swiftshader')
+        options.add_argument('--use-gl=swiftshader')
         options.add_argument('--window-size=1920,1080')
+        
+        # 获取系统浏览器路径
+        edge_exe, _ = get_windows_browser_paths()
+        if edge_exe:
+            print(f"🔍 Fallback找到Edge浏览器路径: {edge_exe}")
+            options.binary_location = edge_exe
         
         # 尝试使用系统默认的Edge驱动
         try:
@@ -187,10 +186,59 @@ def init_edge_driver_fallback():
         return driver
     except Exception as e:
         raise Exception(f"Edge备用驱动初始化失败: {e}")
-        raise Exception("所有浏览器驱动初始化都失败了")
+
+def init_chrome_driver_fallback():
+    """Chrome浏览器驱动备用方案（简化配置）"""
+    try:
+        # 使用最简化的配置
+        options = ChromeOptions()
+       # options.add_argument('--headless')
+        options.add_argument('--no-sandbox')
+        options.add_argument('--disable-dev-shm-usage')
+        options.add_argument('--disable-gpu')
+        options.add_argument('--disable-webgl')
+        options.add_argument('--disable-webgl2')
+        options.add_argument('--enable-unsafe-swiftshader')
+        options.add_argument('--use-gl=swiftshader')
+        options.add_argument('--window-size=1920,1080')
+        
+        # 获取系统浏览器路径
+        _, chrome_exe = get_windows_browser_paths()
+        if chrome_exe:
+            print(f"🔍 Fallback找到Chrome浏览器路径: {chrome_exe}")
+            options.binary_location = chrome_exe
+        
+        # 尝试使用系统默认的Chrome驱动
+        try:
+            service = ChromeService()
+            driver = webdriver.Chrome(service=service, options=options)
+        except Exception as system_error:
+            print(f"⚠️ 系统默认Chrome驱动失败: {system_error}")
+            # 如果系统默认失败，尝试下载
+            try:
+                driver_path = ChromeDriverManager().install()
+                service = ChromeService(driver_path)
+                driver = webdriver.Chrome(service=service, options=options)
+            except Exception as download_error:
+                raise Exception(f"Chrome驱动下载也失败: {download_error}")
+        
+        # 基本超时设置
+        driver.set_page_load_timeout(30)
+        driver.implicitly_wait(10)
+        
+        return driver
+    except Exception as e:
+        raise Exception(f"Chrome备用驱动初始化失败: {e}")
 
 def scrape_page(driver, conn, area, crawl_id, user_id=None, max_jobs=config.SCRAPER_SETTINGS['max_jobs_per_page']):
     """爬取单个页面的数据"""
+    # 导入用户状态检查函数（避免循环导入）
+    try:
+        from app import get_user_status, get_user_lock
+        has_user_status = True
+    except ImportError:
+        has_user_status = False
+    
     # 添加随机延迟
     time.sleep(random.uniform(config.SCRAPER_SETTINGS['min_delay'],
                             config.SCRAPER_SETTINGS['max_delay']))
@@ -221,6 +269,21 @@ def scrape_page(driver, conn, area, crawl_id, user_id=None, max_jobs=config.SCRA
 
     saved_count = 0
     for i, job_el in enumerate(job_elements[:max_jobs], 1):
+        # 检查是否被停止（每处理一个职位检查一次，但跳过第一次检查避免误判）
+        if has_user_status and user_id and i > 1:
+            try:
+                user_lock = get_user_lock(user_id)
+                with user_lock:
+                    # 直接从全局状态字典获取，避免创建新状态
+                    from app import user_scraping_status
+                    if user_id in user_scraping_status:
+                        user_status = user_scraping_status[user_id]
+                        if not user_status.get('is_running', True):  # 默认为True，避免误判
+                            print(f"🛑 检测到停止信号，已处理 {saved_count} 个职位")
+                            return saved_count
+            except Exception as e:
+                print(f"⚠️ 检查停止状态失败: {e}")
+                pass
         try:
             # 解析职位数据
             job_name_element = job_el.find_element(By.CSS_SELECTOR, ".jobinfo__name")

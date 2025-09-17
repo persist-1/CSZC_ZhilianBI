@@ -556,11 +556,13 @@ def stop_scraping():
         if not user_status['is_running']:
             return jsonify({'success': False, 'message': '没有正在运行的爬虫任务'})
         
+        # 设置停止标志
         user_status['is_running'] = False
         user_status['log'] = '爬虫已被用户停止'
+        user_status['progress'] = 100  # 设置进度为100%表示完成
+        user_status['error'] = None
         
-        # 清空配置信息
-        clear_user_status(user_id)
+        print(f"🛑 用户 {user_id} 请求停止爬虫任务")
         
         return jsonify({'success': True, 'message': '爬虫已停止'})
 
