@@ -1,6 +1,6 @@
 
 
-# 超视职场 - 智联招聘数据分析系统
+# 超视职场 - 智联招聘数据分析系统 (CSZC_ZhilianBI)
 <div align="center">
   <img src="static/public/logo.png" alt="超视职场Logo" width="120" height="120">
   <p>一个基于Python Flask的现代化招聘数据采集、分析与可视化平台，支持多城市数据爬取和多维度数据分析。</p>
@@ -69,8 +69,8 @@ CSZC/
 
 1. **克隆项目**
    ```bash
-   git clone https://github.com/your-username/CSZC.git
-   cd CSZC
+   git clone https://github.com/persist-1/CSZC_ZhilianBI.git
+   cd CSZC_ZhilianBI
    ```
 
 2. **选择环境管理方式**
@@ -252,4 +252,5 @@ CSZC/
 
 ---
 
+该项目是Python课程设计结课作业，质量偏赶工水平，还请见谅
 **🌟 如果这个项目对你有帮助，请给我们一个Star！**
