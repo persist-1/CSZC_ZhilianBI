@@ -1,4 +1,5 @@
 import smtplib
+import base64
 from email.mime.text import MIMEText
 from email.header import Header
 from config import EMAIL_CONFIG
@@ -30,7 +31,9 @@ class EmailService:
         try:
             message = MIMEText(content, content_type, 'utf-8')
             # 修复 From 头部格式，符合 RFC5322、RFC2047、RFC822 标准
-            message['From'] = f'=?utf-8?B?UGFwZXIgR2FuZ3N0ZXI=?= <{self.email_from}>'
+            # 将发件人名称编码为Base64格式以符合QQ邮箱要求
+            encoded_name = base64.b64encode(self.from_name.encode('utf-8')).decode('ascii')
+            message['From'] = f'=?utf-8?B?{encoded_name}?= <{self.email_from}>'
             message['To'] = Header(to_email, 'utf-8')
             message['Subject'] = Header(subject, 'utf-8')
             
