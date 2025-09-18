@@ -20,9 +20,9 @@ EMAIL_CONFIG = {
     'smtp_port': 587,
     'use_tls': True,
     'use_ssl': False,
-    'username': 'persist1@qq.com',
-    'password': '',
-    'from_email': 'persist1@qq.com',
+    'username': 'xxx', # 发送者名称
+    'password': 'xxx', # 发送邮箱的鉴权码
+    'from_email': 'xxx', # 发送邮箱
     'from_name': '超视职场'
 }
 

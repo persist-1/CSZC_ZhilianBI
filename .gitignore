@@ -8,6 +8,9 @@ wheels/
 
 .idea
 
+package-lock.json
+package.json
+
 # Virtual environments
 .venv
 config/
@@ -15,3 +18,4 @@ config/
 agent_zone
 config.py
 debug_tools
+node_modules
