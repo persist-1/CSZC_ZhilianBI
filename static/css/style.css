@@ -3,23 +3,50 @@
 /* 全局样式 */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f8f9fa;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05)),
+                url('/static/public/login-background.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    position: relative;
+    /* padding-top 由 nav.css 控制，确保与固定导航栏协调 */
 }
 
-/* 导航栏样式 */
-.navbar-brand {
-    font-weight: bold;
-    font-size: 1.5rem;
+/* 页面布局 - 实现页脚吸附底部 */
+.page-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
-.navbar-nav .nav-link {
-    font-weight: 500;
-    transition: color 0.3s ease;
+/* 页脚样式 */
+.custom-footer {
+    margin-top: auto;
+    background: linear-gradient(135deg, rgba(248, 249, 250, 0.9) 0%, rgba(255, 255, 255, 0.8) 100%) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(0, 196, 204, 0.2);
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
 }
 
-.navbar-nav .nav-link:hover {
-    color: #fff !important;
+/* 玻璃质感背景层 */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(248, 249, 250, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
+    pointer-events: none;
 }
+
+
 
 /* 卡片样式 */
 .card {
@@ -84,7 +111,7 @@ body {
 
 /* 首页特殊样式 */
 .jumbotron {
-    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    background: linear-gradient(135deg, #0aaff0 0%, #f19a27 30%, #f8b2f2 60%);
     border-radius: 0.5rem;
 }
 
@@ -256,22 +283,61 @@ footer {
     border-radius: 0.25rem;
 }
 
-/* 自定义滚动条 */
+/* 自定义滚动条 - 与导航栏协调的现代化设计 */
 ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(248, 249, 250, 0.8);
+    border-radius: 6px;
+    /* 移除margin-top，避免与导航栏冲突 */
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #00c4cc 0%, #8b3dff 100%);
+    border-radius: 6px;
+    border: 2px solid rgba(248, 249, 250, 0.8);
+    transition: all 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #00b8c4 0%, #7a35e6 100%);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    transform: scale(1.1);
+}
+
+::-webkit-scrollbar-corner {
+    background: rgba(248, 249, 250, 0.8);
+}
+
+/* 针对特定容器的滚动条样式 */
+.container::-webkit-scrollbar,
+.card::-webkit-scrollbar,
+.table-responsive::-webkit-scrollbar {
     width: 8px;
     height: 8px;
 }
 
-::-webkit-scrollbar-track {
-    background: #f1f1f1;
+.container::-webkit-scrollbar-track,
+.card::-webkit-scrollbar-track,
+.table-responsive::-webkit-scrollbar-track {
+    background: rgba(248, 249, 250, 0.6);
     border-radius: 4px;
+    margin-top: 0;
 }
 
-::-webkit-scrollbar-thumb {
-    background: #c1c1c1;
+.container::-webkit-scrollbar-thumb,
+.card::-webkit-scrollbar-thumb,
+.table-responsive::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, rgba(0, 196, 204, 0.7) 0%, rgba(139, 61, 255, 0.7) 100%);
     border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-::-webkit-scrollbar-thumb:hover {
-    background: #a8a8a8;
+.container::-webkit-scrollbar-thumb:hover,
+.card::-webkit-scrollbar-thumb:hover,
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, rgba(0, 196, 204, 0.9) 0%, rgba(139, 61, 255, 0.9) 100%);
 }

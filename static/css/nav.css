@@ -1,0 +1,218 @@
+/* 自定义导航栏样式 - 完全替代Bootstrap导航栏 */
+
+/* 导航栏容器 */
+.custom-navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+    background: linear-gradient(135deg, #00c4cc 0%, #8b3dff 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+    padding: 0;
+    min-height: 60px;
+    transition: all 0.3s ease;
+}
+
+/* 导航栏内容容器 */
+.custom-navbar .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* 品牌标志 */
+.custom-navbar-brand {
+    color: white !important;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.custom-navbar-brand:hover {
+    color: rgba(255, 255, 255, 0.9) !important;
+    text-decoration: none;
+    transform: scale(1.05);
+}
+
+.custom-navbar-brand i {
+    margin-right: 0.5rem;
+    font-size: 1.3rem;
+}
+
+/* 移动端切换按钮 */
+.custom-navbar-toggler {
+    background: none;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+    display: none;
+    transition: all 0.3s ease;
+}
+
+.custom-navbar-toggler:hover {
+    border-color: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.custom-navbar-toggler-icon {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: white;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.custom-navbar-toggler-icon::before,
+.custom-navbar-toggler-icon::after {
+    content: '';
+    position: absolute;
+    width: 22px;
+    height: 2px;
+    background: white;
+    transition: all 0.3s ease;
+}
+
+.custom-navbar-toggler-icon::before {
+    top: -6px;
+}
+
+.custom-navbar-toggler-icon::after {
+    top: 6px;
+}
+
+/* 导航菜单容器 */
+.custom-navbar-nav {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+}
+
+.custom-nav-item {
+    margin: 0 0.25rem;
+}
+
+/* 导航链接 */
+.custom-nav-link {
+    color: rgba(255, 255, 255, 0.9) !important;
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.custom-nav-link::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.custom-nav-link:hover {
+    color: white !important;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.custom-nav-link:hover::before {
+    left: 100%;
+}
+
+.custom-nav-link i {
+    margin-right: 0.5rem;
+    font-size: 1rem;
+}
+
+/* 响应式设计 */
+@media (max-width: 991.98px) {
+    .custom-navbar-toggler {
+        display: block;
+    }
+    
+    .custom-navbar-collapse {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: linear-gradient(135deg, #00c4cc 0%, #8b3dff 100%);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        padding: 1rem;
+    }
+    
+    .custom-navbar-collapse.show {
+        display: block;
+        animation: slideDown 0.3s ease;
+    }
+    
+    .custom-navbar-nav {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .custom-nav-item {
+        margin: 0.25rem 0;
+    }
+    
+    .custom-nav-link {
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 确保页面内容不被固定导航栏遮挡 */
+body {
+    padding-top: 60px;
+}
+
+/* 导航栏激活状态 */
+.custom-nav-link.active {
+    background: rgba(255, 255, 255, 0.2);
+    color: white !important;
+}
+
+/* 导航栏滚动效果 */
+.custom-navbar.scrolled {
+    background: linear-gradient(135deg, rgba(0, 196, 204, 0.95) 0%, rgba(139, 61, 255, 0.95) 100%);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+}
