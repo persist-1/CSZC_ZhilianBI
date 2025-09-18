@@ -105,6 +105,40 @@
     color: white;
 }
 
+/* GitHub按钮样式 */
+.github-btn {
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 0.75rem 1.5rem;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.github-btn:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    transform: translateY(-1px);
+}
+
+.github-stars {
+    display: none;
+    color: #f59e0b;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.github-btn:hover .github-stars {
+    color: #fbbf24;
+}
+
 /* 英雄区域 */
 .hero {
     padding: 120px 0 80px;
@@ -190,6 +224,18 @@
     color: white;
     border-color: var(--primary);
     transform: translateY(-2px);
+}
+
+/* 英雄区域GitHub按钮特定样式 */
+.github-hero-btn .github-stars {
+    display: none;
+    color: #f59e0b;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.github-hero-btn:hover .github-stars {
+    color: #fbbf24;
 }
 
 /* 功能特色 */

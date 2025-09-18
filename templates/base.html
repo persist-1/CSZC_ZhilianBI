@@ -43,6 +43,11 @@
                                 <i class="bi bi-download"></i> 数据采集
                             </a>
                         </li>
+                        <li class="custom-nav-item">
+                            <a class="custom-nav-link github-nav-btn" href="https://github.com/persist1/CSZC_ZhilianCrawler" target="_blank">
+                                <i class="bi bi-github"></i>
+                            </a>
+                        </li>
                         {% if session.user_id %}
                         <!-- 已登录用户显示 -->
                         <li class="custom-nav-item">
@@ -68,6 +73,8 @@
                             </a>
                         </li>
                         {% endif %}
+
+                        
                     </ul>
                 </div>
             </div>
@@ -128,7 +135,6 @@
                 navbar.classList.remove('scrolled');
             }
         });
-
         // 点击导航链接时关闭移动端菜单
         document.addEventListener('DOMContentLoaded', function() {
             const navLinks = document.querySelectorAll('.custom-nav-link');
