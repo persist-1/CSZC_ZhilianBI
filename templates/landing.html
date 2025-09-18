@@ -23,7 +23,7 @@
                 </ul>
                 
                 <div class="nav-buttons">
-                    <a href="https://github.com/persist1/CSZC_ZhilianCrawler" target="_blank" class="github-btn">
+                    <a href="https://github.com/persist-1/CSZC_ZhilianBI" target="_blank" class="github-btn">
                         📖 GitHub
                         <span class="github-stars" id="githubStars"></span>
                     </a>
@@ -52,7 +52,7 @@
                     <a href="{{ url_for('register_page') }}" class="btn btn-outline">
                         📝 免费注册
                     </a>-->
-                    <a href="https://github.com/persist1/CSZC_ZhilianCrawler" target="_blank" class="btn btn-outline github-hero-btn">
+                    <a href="https://github.com/persist-1/CSZC_ZhilianBI" target="_blank" class="btn btn-outline github-hero-btn">
                         📖 查看源码
                         <span class="github-stars" id="githubStarsHero"></span>
                     </a>
@@ -278,7 +278,7 @@
         // 获取GitHub Stars数量
         async function fetchGitHubStars() {
             try {
-                const response = await fetch('https://api.github.com/repos/persist1/CSZC_ZhilianCrawler');
+                const response = await fetch('https://api.github.com/repos/persist-1/CSZC_ZhilianBI');
                 const data = await response.json();
                 const stars = data.stargazers_count;
                 

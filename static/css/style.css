@@ -111,8 +111,46 @@ body::before {
 
 /* 首页特殊样式 */
 .jumbotron {
-    background: linear-gradient(135deg, #0aaff0 0%, #f19a27 30%, #f8b2f2 60%);
+    background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url('/static/public/register-background.png');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+    min-height: 400px;
+    height: auto;
+    width: 100%;
+    position: relative;
     border-radius: 0.5rem;
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(15px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    /* 玻璃质感效果 */
+    background-color: rgba(255, 255, 255, 0.1);
+    /* 透明度为0.7的叠加层 */
+    opacity: 0.95;
+    /* 确保内容不会被背景遮挡 */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    padding: 2rem;
+    text-align: left;
+}
+
+/* 为jumbotron添加伪元素来实现更好的玻璃效果 */
+.jumbotron::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 0.5rem;
+    z-index: -1;
 }
 
 /* 统计卡片样式 */
