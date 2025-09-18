@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='public/logo.png') }}">
     <title>超视职场 - 智能招聘数据分析平台</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/landing.css') }}" rel="stylesheet">
@@ -13,7 +14,7 @@
         <!-- 导航栏 -->
         <nav class="navbar">
             <div class="nav-container">
-                <a href="#" class="logo">超视职场</a>
+                <a href="#" class="logo"><img src="/static/public/logo.png" alt="超视职场Logo" style="height: 36px; width: auto; margin-right: 8px; vertical-align: middle;">超视职场</a>
                 
                 <ul class="nav-links">
                     <li><a href="#features">功能特色</a></li>
